@@ -4,9 +4,9 @@ import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
 import fi.dy.masa.litematica.world.WorldSchematic;
-import fi.dy.masa.malilib.util.IntBoundingBox;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 
 /**
  * Moi truy cap vao API cua Litematica nam o day.
@@ -23,38 +23,16 @@ public final class LitematicaBridge {
         if (placement == null) {
             return null;
         }
-        IntBoundingBox box = placement.getEclosingBox();
+        Box box = placement.getEclosingBox();
         if (box == null) {
             return null;
         }
+        // Box dung toa do double. Max lay floor: neu max la bien "khong gom" thi chi them 1 lop khong khi
+        // (AutoBuilder bo qua block khong khi trong schematic nen khong anh huong).
         return new Region(
-                coord(box, "minX"), coord(box, "minY"), coord(box, "minZ"),
-                coord(box, "maxX"), coord(box, "maxY"), coord(box, "maxZ"),
+                (int) Math.floor(box.minX), (int) Math.floor(box.minY), (int) Math.floor(box.minZ),
+                (int) Math.floor(box.maxX), (int) Math.floor(box.maxY), (int) Math.floor(box.maxZ),
                 placement.getName());
-    }
-
-    /**
-     * Doc toa do tu IntBoundingBox bang reflection: ban MaLiLib moi de cac truong la private
-     * (ten ham co the la minX() hoac getMinX()), nen thu lan luot ham roi toi truong.
-     */
-    private static int coord(IntBoundingBox box, String name) {
-        Class<?> c = box.getClass();
-        String getter = "get" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
-        for (String m : new String[] {name, getter}) {
-            try {
-                var method = c.getMethod(m);
-                return ((Number) method.invoke(box)).intValue();
-            } catch (ReflectiveOperationException ignored) {
-                // thu cach tiep theo
-            }
-        }
-        try {
-            var f = c.getDeclaredField(name);
-            f.setAccessible(true);
-            return f.getInt(box);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Khong doc duoc " + name + " tu IntBoundingBox", e);
-        }
     }
 
     /** World schematic (toa do da ap dung placement). */
