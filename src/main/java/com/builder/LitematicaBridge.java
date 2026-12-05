@@ -66,8 +66,3 @@ public final class LitematicaBridge {
         return world.getBlockState(pos);
     }
 }
-
-    public static BlockState getSchematicState(WorldSchematic world, BlockPos pos) {
-        return world.getBlockState(pos);
-    }
-}
