@@ -27,13 +27,45 @@ public final class LitematicaBridge {
         if (box == null) {
             return null;
         }
-        return new Region(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, placement.getName());
+        return new Region(
+                coord(box, "minX"), coord(box, "minY"), coord(box, "minZ"),
+                coord(box, "maxX"), coord(box, "maxY"), coord(box, "maxZ"),
+                placement.getName());
+    }
+
+    /**
+     * Doc toa do tu IntBoundingBox bang reflection: ban MaLiLib moi de cac truong la private
+     * (ten ham co the la minX() hoac getMinX()), nen thu lan luot ham roi toi truong.
+     */
+    private static int coord(IntBoundingBox box, String name) {
+        Class<?> c = box.getClass();
+        String getter = "get" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
+        for (String m : new String[] {name, getter}) {
+            try {
+                var method = c.getMethod(m);
+                return ((Number) method.invoke(box)).intValue();
+            } catch (ReflectiveOperationException ignored) {
+                // thu cach tiep theo
+            }
+        }
+        try {
+            var f = c.getDeclaredField(name);
+            f.setAccessible(true);
+            return f.getInt(box);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Khong doc duoc " + name + " tu IntBoundingBox", e);
+        }
     }
 
     /** World schematic (toa do da ap dung placement). */
     public static WorldSchematic getSchematicWorld() {
         return SchematicWorldHandler.getSchematicWorld();
     }
+
+    public static BlockState getSchematicState(WorldSchematic world, BlockPos pos) {
+        return world.getBlockState(pos);
+    }
+}
 
     public static BlockState getSchematicState(WorldSchematic world, BlockPos pos) {
         return world.getBlockState(pos);
