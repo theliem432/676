@@ -1,12 +1,12 @@
 package com.builder;
 
 import fi.dy.masa.litematica.data.DataManager;
+import fi.dy.masa.litematica.selection.Box;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
 import fi.dy.masa.litematica.world.WorldSchematic;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 
 /**
  * Moi truy cap vao API cua Litematica nam o day.
@@ -27,11 +27,15 @@ public final class LitematicaBridge {
         if (box == null) {
             return null;
         }
-        // Box dung toa do double. Max lay floor: neu max la bien "khong gom" thi chi them 1 lop khong khi
-        // (AutoBuilder bo qua block khong khi trong schematic nen khong anh huong).
+        // Box cua Litematica: hai goc pos1 / pos2 (toa do block, gom ca hai dau).
+        BlockPos p1 = box.getPos1();
+        BlockPos p2 = box.getPos2();
+        if (p1 == null || p2 == null) {
+            return null;
+        }
         return new Region(
-                (int) Math.floor(box.minX), (int) Math.floor(box.minY), (int) Math.floor(box.minZ),
-                (int) Math.floor(box.maxX), (int) Math.floor(box.maxY), (int) Math.floor(box.maxZ),
+                Math.min(p1.getX(), p2.getX()), Math.min(p1.getY(), p2.getY()), Math.min(p1.getZ(), p2.getZ()),
+                Math.max(p1.getX(), p2.getX()), Math.max(p1.getY(), p2.getY()), Math.max(p1.getZ(), p2.getZ()),
                 placement.getName());
     }
 
